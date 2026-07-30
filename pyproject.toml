@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bec_material_icons"
+version = "0.1.0"
+description = "Google Material Symbols icons as palette-aware QIcons for Qt (qtpy) applications"
+readme = "README.md"
+license = "BSD-3-Clause AND Apache-2.0"
+license-files = ["LICENSE", "LICENSE-ICONS.txt", "NOTICE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: User Interfaces",
+]
+dependencies = ["qtpy~=2.4"]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.17,<0.18",
+    "coverage~=7.0",
+    "pytest~=8.0",
+    "pytest-random-order~=1.1",
+    "pytest-qt~=4.4",
+    "PySide6>=6.8",
+]
+
+[project.urls]
+"Bug Tracker" = "https://github.com/bec-project/bec_material_icons/issues"
+Homepage = "https://github.com/bec-project/bec_material_icons"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bec_material_icons"]
+
+[tool.hatch.build.targets.sdist]
+include = ["bec_material_icons", "tests", "tools", "README.md", "LICENSE", "LICENSE-ICONS.txt", "NOTICE"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.format]
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint]
+select = ["I"]
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false
+
+[tool.semantic_release]
+build_command = "python -m build"
+version_toml = ["pyproject.toml:project.version"]
+version_variables = ["bec_material_icons/__init__.py:__version__"]
+
+[tool.semantic_release.commit_parser_options]
+allowed_tags = [
+    "build",
+    "chore",
+    "ci",
+    "docs",
+    "feat",
+    "fix",
+    "perf",
+    "style",
+    "refactor",
+    "test",
+]
+minor_tags = ["feat"]
+patch_tags = ["fix", "perf"]
+default_bump_level = 0

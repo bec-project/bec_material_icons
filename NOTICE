@@ -1,0 +1,11 @@
+bec_material_icons
+Copyright (c) 2026, Paul Scherrer Institute
+
+The icon artwork in bec_material_icons/data/material_icons.json and
+bec_material_icons/data/material_icons_filled.json is from Google's Material Symbols
+(https://github.com/google/material-design-icons), Copyright Google LLC, licensed under the
+Apache License, Version 2.0 (see LICENSE-ICONS.txt).
+
+Exceptions in those files that are not Material Symbols:
+- fft, log_scale: drawn for BEC at the Paul Scherrer Institute, BSD-3-Clause (see LICENSE).
+- vim: origin to be confirmed.
