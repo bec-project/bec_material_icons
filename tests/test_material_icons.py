@@ -1,5 +1,7 @@
 import pytest
-from qtpy.QtGui import QColor, QIcon, QPixmap
+from qtpy.QtCore import QRect, QSize
+from qtpy.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPalette, QPixmap
+from qtpy.QtSvg import QSvgRenderer
 
 from bec_material_icons import (
     SvgIconEngine,
@@ -152,3 +154,11 @@ def test_rotation_center_fallback_uses_width_height():
     svg = '<svg height="48" width="48"><path d="M0 0"/></svg>'
     result = set_rotation(svg, 90)
     assert '<g transform="rotate(90, 24, 24)">' in result
+
+
+def test_pixmap_is_rendered_for_the_device_pixel_ratio(qtbot, monkeypatch):
+    monkeypatch.setattr("bec_material_icons._device_pixel_ratio", lambda: 2.0)
+    pixmap = material_icon("home", size=(24, 24))
+    assert pixmap.width() == 48
+    assert pixmap.devicePixelRatio() == 2.0
+    assert pixmap.deviceIndependentSize().width() == 24

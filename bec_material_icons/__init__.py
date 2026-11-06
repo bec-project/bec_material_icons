@@ -17,7 +17,7 @@ from __future__ import annotations
 from typing import Literal, overload
 
 from qtpy.QtCore import QSize
-from qtpy.QtGui import QColor, QIcon, QPixmap
+from qtpy.QtGui import QColor, QGuiApplication, QIcon, QPixmap
 
 from bec_material_icons._engine import SvgIconEngine, _color_to_svg_fill, icon_from_engine
 from bec_material_icons._icons import clear_icon_cache, icon_names, icon_source
@@ -73,7 +73,9 @@ def material_icon(
 
     Args:
         icon_name: Name of the Material icon; see https://fonts.google.com/icons.
-        size: Size of the returned pixmap (ignored for QIcon output). Defaults to 50x50.
+        size: Size of the returned pixmap in device-independent pixels (ignored for QIcon
+            output). The pixmap is rendered for the device pixel ratio of the application,
+            so it stays sharp on HiDPI screens. Defaults to 50x50.
         color: Icon color as hex string, RGB(A) tuple, or QColor. When None, the icon
             follows the application palette (theme-aware). A light/dark dict is accepted
             for backward compatibility but resolves to the palette color.
@@ -97,7 +99,16 @@ def material_icon(
         size = QSize(50, 50)
     elif isinstance(size, tuple):
         size = QSize(*size)
-    return engine.pixmap(size, mode, QIcon.State.Off)
+    ratio = _device_pixel_ratio()
+    pixmap = engine.pixmap(size * ratio, mode, QIcon.State.Off)
+    pixmap.setDevicePixelRatio(ratio)
+    return pixmap
+
+
+def _device_pixel_ratio() -> float:
+    """Device pixel ratio pixmaps are rendered for (1 without a GUI application)."""
+    app = QGuiApplication.instance()
+    return app.devicePixelRatio() if app is not None else 1.0
 
 
 def material_icon_svg(

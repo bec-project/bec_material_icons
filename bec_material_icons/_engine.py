@@ -142,10 +142,9 @@ class SvgIconEngine(QIconEngine):
     def pixmap(self, size: QSize, mode: QIcon.Mode, state: QIcon.State) -> QPixmap:
         side = min(size.width(), size.height())
         square = QSize(side, side)
-        image = QImage(square, QImage.Format.Format_ARGB32)
+        image = QImage(square, QImage.Format.Format_ARGB32_Premultiplied)
         image.fill(Qt.GlobalColor.transparent)
-        pixmap = QPixmap.fromImage(image, Qt.ImageConversionFlag.NoFormatConversion)
-        painter = QPainter(pixmap)
+        painter = QPainter(image)
         self.paint(painter, QRect(QPoint(0, 0), square), mode, state)
         painter.end()
-        return pixmap
+        return QPixmap.fromImage(image, Qt.ImageConversionFlag.NoFormatConversion)
