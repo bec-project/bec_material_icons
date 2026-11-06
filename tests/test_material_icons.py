@@ -1,3 +1,7 @@
+import importlib.util
+import json
+from pathlib import Path
+
 import pytest
 from qtpy.QtCore import QRect, QSize
 from qtpy.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPalette, QPixmap
@@ -19,7 +23,7 @@ def test_icon_names_bundled():
     assert len(outlined) > 3000
     assert len(filled) > 2000
     assert "home" in outlined
-    assert set(filled) <= set(outlined) | set(filled)
+    assert set(filled) <= set(outlined)
 
 
 def test_icon_source_returns_svg():
@@ -256,3 +260,33 @@ def test_actual_size_matches_the_pixmap(qtbot):
 def test_empty_size_gives_an_empty_pixmap_without_painting(qtbot, capfd):
     assert material_icon("home", size=(0, 0)).isNull()
     assert "Painter not active" not in capfd.readouterr().err
+
+
+def _load_update_tool():
+    path = Path(__file__).parent.parent / "tools" / "update_icons.py"
+    spec = importlib.util.spec_from_file_location("update_icons", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_update_tool_keeps_custom_icons_unless_pruned(tmp_path):
+    tool = _load_update_tool()
+    bundle = tmp_path / "bundle.json"
+    bundle.write_text(json.dumps({"fft": "<svg/>", "home": "<svg old/>"}))
+
+    tool.update_bundle(bundle, {"home": "<svg new/>"}, prune=False)
+    assert json.loads(bundle.read_text()) == {"fft": "<svg/>", "home": "<svg new/>"}
+
+    tool.update_bundle(bundle, {"home": "<svg new/>"}, prune=True)
+    assert json.loads(bundle.read_text()) == {"home": "<svg new/>"}
+
+
+def test_update_tool_collects_the_bundled_variant_only(tmp_path):
+    tool = _load_update_tool()
+    icon_dir = tmp_path / "home" / "materialsymbolsrounded"
+    icon_dir.mkdir(parents=True)
+    (icon_dir / "home_wght500_48px.svg").write_text("<svg outlined/>")
+    (icon_dir / "home_wght500fill1_48px.svg").write_text("<svg filled/>")
+    assert tool.collect_icons(tmp_path, tool.OUTLINED_FILENAME) == {"home": "<svg outlined/>"}
+    assert tool.collect_icons(tmp_path, tool.FILLED_FILENAME) == {"home": "<svg filled/>"}
