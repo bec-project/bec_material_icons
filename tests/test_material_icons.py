@@ -251,3 +251,8 @@ def test_actual_size_matches_the_pixmap(qtbot):
     icon = material_icon("home", convert_to_pixmap=False)
     assert icon.actualSize(QSize(32, 16)) == QSize(16, 16)
     assert icon.pixmap(QSize(32, 16)).size() == QSize(16, 16)
+
+
+def test_empty_size_gives_an_empty_pixmap_without_painting(qtbot, capfd):
+    assert material_icon("home", size=(0, 0)).isNull()
+    assert "Painter not active" not in capfd.readouterr().err
