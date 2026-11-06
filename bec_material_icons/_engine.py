@@ -176,6 +176,10 @@ class SvgIconEngine(QIconEngine):
         """Return an independent engine that paints the same icon."""
         return SvgIconEngine(self._svg_source, self.color)
 
+    def actualSize(self, size: QSize, mode: QIcon.Mode, state: QIcon.State) -> QSize:  # noqa: N802
+        side = min(size.width(), size.height())
+        return QSize(side, side)
+
     def pixmap(self, size: QSize, mode: QIcon.Mode, state: QIcon.State) -> QPixmap:
         side = min(size.width(), size.height())
         square = QSize(side, side)

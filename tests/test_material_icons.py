@@ -245,3 +245,9 @@ def test_every_bundled_icon_renders(qtbot):
             assert any(
                 image.pixelColor(x, y).alpha() for x in range(0, 24) for y in range(0, 24)
             ), name
+
+
+def test_actual_size_matches_the_pixmap(qtbot):
+    icon = material_icon("home", convert_to_pixmap=False)
+    assert icon.actualSize(QSize(32, 16)) == QSize(16, 16)
+    assert icon.pixmap(QSize(32, 16)).size() == QSize(16, 16)
