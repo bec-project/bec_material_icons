@@ -79,26 +79,40 @@ def _hand_over_to_cpp(engine: QIconEngine) -> QIconEngine:
     return engine
 
 
+def _palette_is_dark(palette: QPalette) -> bool:
+    return palette.color(QPalette.ColorRole.Window).lightness() < 128
+
+
+def _to_qcolor(color) -> QColor | None:
+    """Normalize a user-provided color to a QColor; None means "use the palette".
+
+    Supported inputs: hex/named color strings, RGB(A) tuples, QColor, and a
+    ``{"dark": ..., "light": ...}`` mapping resolved against the current palette.
+    """
+    if color is None:
+        return None
+    if isinstance(color, dict):
+        key = "dark" if _palette_is_dark(QGuiApplication.palette()) else "light"
+        return _to_qcolor(color.get(key))
+    if isinstance(color, QColor):
+        qcolor = color
+    elif isinstance(color, str):
+        qcolor = QColor(color)
+    elif isinstance(color, tuple):
+        qcolor = QColor(*color)
+    else:
+        raise TypeError(f"Unsupported icon color type: {type(color)!r}")
+    return qcolor if qcolor.isValid() else None
+
+
 def _color_to_svg_fill(color) -> tuple[str, float | None] | None:
     """Normalize a user-provided color to ``(fill, opacity)`` for SVG use.
 
     The fill is always a QSvgRenderer-safe hex string; translucency is returned
     separately as a fill-opacity value (QtSvg cannot parse CSS ``rgba()``).
-    Supported inputs: hex/named color strings, RGB(A) tuples, QColor. A dict
-    (legacy light/dark mapping) is not resolvable without a theme manager and
-    returns None so the palette color is used instead.
     """
-    if color is None or isinstance(color, dict):
-        return None
-    if isinstance(color, str):
-        qcolor = QColor(color)
-    elif isinstance(color, tuple):
-        qcolor = QColor(*color)
-    elif isinstance(color, QColor):
-        qcolor = color
-    else:
-        raise TypeError(f"Unsupported icon color type: {type(color)!r}")
-    if not qcolor.isValid():
+    qcolor = _to_qcolor(color)
+    if qcolor is None:
         return None
     opacity = None if qcolor.alpha() == 255 else round(qcolor.alphaF(), 3)
     return qcolor.name(), opacity

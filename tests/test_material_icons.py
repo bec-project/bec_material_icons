@@ -206,3 +206,17 @@ def test_selected_mode_uses_highlighted_text(qapp, qtbot):
         assert "#0000ff" in _colors(icon.pixmap(QSize(24, 24), QIcon.Mode.Normal).toImage())
     finally:
         QGuiApplication.setPalette(QPalette())
+
+
+def test_light_dark_mapping_follows_palette(qapp, qtbot):
+    colors = {"dark": "#ff0000", "light": "#00ff00"}
+    palette = QGuiApplication.palette()
+    try:
+        palette.setColor(QPalette.ColorRole.Window, QColor("#101010"))
+        QGuiApplication.setPalette(palette)
+        assert "#ff0000" in _colors(material_icon("home", (24, 24), colors).toImage())
+        palette.setColor(QPalette.ColorRole.Window, QColor("#f0f0f0"))
+        QGuiApplication.setPalette(palette)
+        assert "#00ff00" in _colors(material_icon("home", (24, 24), colors).toImage())
+    finally:
+        QGuiApplication.setPalette(QPalette())

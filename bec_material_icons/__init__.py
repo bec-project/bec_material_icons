@@ -77,8 +77,8 @@ def material_icon(
             output). The pixmap is rendered for the device pixel ratio of the application,
             so it stays sharp on HiDPI screens. Defaults to 50x50.
         color: Icon color as hex string, RGB(A) tuple, or QColor. When None, the icon
-            follows the application palette (theme-aware). A light/dark dict is accepted
-            for backward compatibility but resolves to the palette color.
+            follows the application palette (theme-aware). A ``{"dark": ..., "light": ...}``
+            mapping picks the entry matching the current palette.
         rotate: Rotation in degrees around the icon center.
         mode: QIcon mode used when rendering the pixmap (e.g. QIcon.Mode.Disabled).
         filled: Use the filled variant when available (falls back to outlined).
