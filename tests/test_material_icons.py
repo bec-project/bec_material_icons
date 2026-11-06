@@ -162,3 +162,14 @@ def test_pixmap_is_rendered_for_the_device_pixel_ratio(qtbot, monkeypatch):
     assert pixmap.width() == 48
     assert pixmap.devicePixelRatio() == 2.0
     assert pixmap.deviceIndependentSize().width() == 24
+
+
+def test_paint_keeps_aspect_ratio_in_wide_rects(qtbot):
+    engine = SvgIconEngine('<svg viewBox="0 0 10 10"><path d="M0 0H10V10H0Z"/></svg>', "#ff0000")
+    image = QImage(60, 20, QImage.Format.Format_ARGB32_Premultiplied)
+    image.fill(0)
+    painter = QPainter(image)
+    engine.paint(painter, QRect(0, 0, 60, 20), QIcon.Mode.Normal, QIcon.State.Off)
+    painter.end()
+    assert image.pixelColor(30, 10).alpha() == 255  # glyph centered
+    assert image.pixelColor(5, 10).alpha() == 0  # not stretched to the full width

@@ -129,7 +129,11 @@ class SvgIconEngine(QIconEngine):
         fill, opacity = self._resolve_fill(mode)
         svg = set_fill(self._svg_source, fill, opacity=opacity)
         renderer = QSvgRenderer(svg.encode("utf-8"))
-        renderer.render(painter, QRectF(rect))
+        # QIcon::paint hands over the full target rect: keep the glyph square and centered.
+        side = min(rect.width(), rect.height())
+        target = QRectF(0, 0, side, side)
+        target.moveCenter(QRectF(rect).center())
+        renderer.render(painter, target)
 
     def clone(self) -> QIconEngine:
         """Return a copy of this engine owned by Qt, used when a shared QIcon detaches."""
