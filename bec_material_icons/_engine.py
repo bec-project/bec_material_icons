@@ -108,9 +108,9 @@ class SvgIconEngine(QIconEngine):
     """Render an SVG source, coloring it from an override or the current palette.
 
     With no explicit color the engine samples the application palette at paint
-    time, so icons automatically follow theme changes (including the disabled
-    text color for ``QIcon.Mode.Disabled``). An explicitly colored icon keeps its
-    color but fades when disabled.
+    time, so icons automatically follow theme changes: the disabled text color for
+    ``QIcon.Mode.Disabled`` and the highlighted text color for ``QIcon.Mode.Selected``.
+    An explicitly colored icon keeps its color but fades when disabled.
     """
 
     def __init__(self, svg_source: str, color=None) -> None:
@@ -128,6 +128,8 @@ class SvgIconEngine(QIconEngine):
         palette = QGuiApplication.palette()
         if mode == QIcon.Mode.Disabled:
             qcolor = palette.color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text)
+        elif mode == QIcon.Mode.Selected:
+            qcolor = palette.highlightedText().color()
         else:
             qcolor = palette.text().color()
         return _color_to_svg_fill(qcolor) or ("#000000", None)

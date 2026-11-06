@@ -193,3 +193,16 @@ def test_explicit_color_fades_when_disabled(qtbot):
     ]  # no fully opaque pixel left
     assert "#ff0000" in _colors(normal)
     assert max(alpha) < 150
+
+
+def test_selected_mode_uses_highlighted_text(qapp, qtbot):
+    palette = QGuiApplication.palette()
+    palette.setColor(QPalette.ColorRole.HighlightedText, QColor("#00ff00"))
+    palette.setColor(QPalette.ColorRole.Text, QColor("#0000ff"))
+    QGuiApplication.setPalette(palette)
+    try:
+        icon = material_icon("home", convert_to_pixmap=False)
+        assert "#00ff00" in _colors(icon.pixmap(QSize(24, 24), QIcon.Mode.Selected).toImage())
+        assert "#0000ff" in _colors(icon.pixmap(QSize(24, 24), QIcon.Mode.Normal).toImage())
+    finally:
+        QGuiApplication.setPalette(QPalette())
