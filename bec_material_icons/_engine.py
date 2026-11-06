@@ -132,6 +132,8 @@ class SvgIconEngine(QIconEngine):
         super().__init__()
         self._svg_source = svg_source
         self.color = color
+        self._renderer_key: tuple[str, float | None] | None = None
+        self._renderer: QSvgRenderer | None = None
 
     def _resolve_fill(self, mode: QIcon.Mode) -> tuple[str, float | None]:
         resolved = _color_to_svg_fill(self.color)
@@ -149,10 +151,17 @@ class SvgIconEngine(QIconEngine):
             qcolor = palette.text().color()
         return _color_to_svg_fill(qcolor) or ("#000000", None)
 
+    def _renderer_for(self, fill: str, opacity: float | None) -> QSvgRenderer:
+        """Return a renderer for the given color, reusing the last one across repaints."""
+        key = (fill, opacity)
+        if self._renderer is None or self._renderer_key != key:
+            svg = set_fill(self._svg_source, fill, opacity=opacity)
+            self._renderer = QSvgRenderer(svg.encode("utf-8"))
+            self._renderer_key = key
+        return self._renderer
+
     def paint(self, painter: QPainter, rect: QRect, mode: QIcon.Mode, state: QIcon.State) -> None:
-        fill, opacity = self._resolve_fill(mode)
-        svg = set_fill(self._svg_source, fill, opacity=opacity)
-        renderer = QSvgRenderer(svg.encode("utf-8"))
+        renderer = self._renderer_for(*self._resolve_fill(mode))
         # QIcon::paint hands over the full target rect: keep the glyph square and centered.
         side = min(rect.width(), rect.height())
         target = QRectF(0, 0, side, side)
