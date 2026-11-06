@@ -220,3 +220,9 @@ def test_light_dark_mapping_follows_palette(qapp, qtbot):
         assert "#00ff00" in _colors(material_icon("home", (24, 24), colors).toImage())
     finally:
         QGuiApplication.setPalette(QPalette())
+
+
+def test_size_and_color_accept_lists(qtbot):
+    pixmap = material_icon("home", size=[24, 24], color=[255, 0, 0])
+    assert pixmap.width() == 24
+    assert "#ff0000" in _colors(pixmap.toImage())

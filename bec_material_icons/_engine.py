@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+from collections.abc import Sequence
 
 from qtpy.compat import isalive
 from qtpy.QtCore import QPoint, QRect, QRectF, QSize, Qt
@@ -86,7 +87,7 @@ def _palette_is_dark(palette: QPalette) -> bool:
 def _to_qcolor(color) -> QColor | None:
     """Normalize a user-provided color to a QColor; None means "use the palette".
 
-    Supported inputs: hex/named color strings, RGB(A) tuples, QColor, and a
+    Supported inputs: hex/named color strings, RGB(A) sequences, QColor, and a
     ``{"dark": ..., "light": ...}`` mapping resolved against the current palette.
     """
     if color is None:
@@ -98,7 +99,7 @@ def _to_qcolor(color) -> QColor | None:
         qcolor = color
     elif isinstance(color, str):
         qcolor = QColor(color)
-    elif isinstance(color, tuple):
+    elif isinstance(color, Sequence):
         qcolor = QColor(*color)
     else:
         raise TypeError(f"Unsupported icon color type: {type(color)!r}")

@@ -39,8 +39,8 @@ __all__ = [
 @overload
 def material_icon(
     icon_name: str,
-    size: tuple | QSize | None = None,
-    color: str | tuple | QColor | dict[Literal["dark", "light"], str] | None = None,
+    size: tuple | list | QSize | None = None,
+    color: str | tuple | list | QColor | dict[Literal["dark", "light"], str] | None = None,
     rotate: int = 0,
     mode: QIcon.Mode | None = None,
     filled: bool = False,
@@ -51,8 +51,8 @@ def material_icon(
 @overload
 def material_icon(
     icon_name: str,
-    size: tuple | QSize | None = None,
-    color: str | tuple | QColor | dict[Literal["dark", "light"], str] | None = None,
+    size: tuple | list | QSize | None = None,
+    color: str | tuple | list | QColor | dict[Literal["dark", "light"], str] | None = None,
     rotate: int = 0,
     mode: QIcon.Mode | None = None,
     filled: bool = False,
@@ -62,8 +62,8 @@ def material_icon(
 
 def material_icon(
     icon_name: str,
-    size: tuple | QSize | None = None,
-    color: str | tuple | QColor | dict[Literal["dark", "light"], str] | None = None,
+    size: tuple | list | QSize | None = None,
+    color: str | tuple | list | QColor | dict[Literal["dark", "light"], str] | None = None,
     rotate: int = 0,
     mode: QIcon.Mode | None = None,
     filled: bool = False,
@@ -76,7 +76,7 @@ def material_icon(
         size: Size of the returned pixmap in device-independent pixels (ignored for QIcon
             output). The pixmap is rendered for the device pixel ratio of the application,
             so it stays sharp on HiDPI screens. Defaults to 50x50.
-        color: Icon color as hex string, RGB(A) tuple, or QColor. When None, the icon
+        color: Icon color as hex string, RGB(A) sequence, or QColor. When None, the icon
             follows the application palette (theme-aware). A ``{"dark": ..., "light": ...}``
             mapping picks the entry matching the current palette.
         rotate: Rotation in degrees around the icon center.
@@ -97,7 +97,7 @@ def material_icon(
 
     if size is None:
         size = QSize(50, 50)
-    elif isinstance(size, tuple):
+    elif not isinstance(size, QSize):
         size = QSize(*size)
     ratio = _device_pixel_ratio()
     pixmap = engine.pixmap(size * ratio, mode, QIcon.State.Off)
