@@ -20,6 +20,9 @@ from qtpy.QtSvg import QSvgRenderer
 
 from bec_material_icons._svg import set_fill
 
+# Opacity applied to an explicitly colored icon in QIcon.Mode.Disabled.
+DISABLED_OPACITY = 0.4
+
 
 def icon_from_engine(engine: QIconEngine) -> QIcon:
     """Create a QIcon from a Python icon engine that is safe to keep in reference cycles.
@@ -106,7 +109,8 @@ class SvgIconEngine(QIconEngine):
 
     With no explicit color the engine samples the application palette at paint
     time, so icons automatically follow theme changes (including the disabled
-    text color for ``QIcon.Mode.Disabled``).
+    text color for ``QIcon.Mode.Disabled``). An explicitly colored icon keeps its
+    color but fades when disabled.
     """
 
     def __init__(self, svg_source: str, color=None) -> None:
@@ -117,7 +121,10 @@ class SvgIconEngine(QIconEngine):
     def _resolve_fill(self, mode: QIcon.Mode) -> tuple[str, float | None]:
         resolved = _color_to_svg_fill(self.color)
         if resolved is not None:
-            return resolved
+            if mode != QIcon.Mode.Disabled:
+                return resolved
+            fill, opacity = resolved
+            return fill, round((1.0 if opacity is None else opacity) * DISABLED_OPACITY, 3)
         palette = QGuiApplication.palette()
         if mode == QIcon.Mode.Disabled:
             qcolor = palette.color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text)

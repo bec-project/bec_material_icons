@@ -173,3 +173,23 @@ def test_paint_keeps_aspect_ratio_in_wide_rects(qtbot):
     painter.end()
     assert image.pixelColor(30, 10).alpha() == 255  # glyph centered
     assert image.pixelColor(5, 10).alpha() == 0  # not stretched to the full width
+
+
+def _colors(image) -> set[str]:
+    return {
+        image.pixelColor(x, y).name()
+        for x in range(image.width())
+        for y in range(image.height())
+        if image.pixelColor(x, y).alpha() > 200
+    }
+
+
+def test_explicit_color_fades_when_disabled(qtbot):
+    icon = material_icon("home", color="#ff0000", convert_to_pixmap=False)
+    normal = icon.pixmap(QSize(24, 24), QIcon.Mode.Normal).toImage()
+    disabled = icon.pixmap(QSize(24, 24), QIcon.Mode.Disabled).toImage()
+    alpha = [
+        disabled.pixelColor(x, y).alpha() for x in range(24) for y in range(24)
+    ]  # no fully opaque pixel left
+    assert "#ff0000" in _colors(normal)
+    assert max(alpha) < 150
