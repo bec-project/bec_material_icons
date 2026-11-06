@@ -5,8 +5,9 @@ for Qt applications built on [qtpy](https://github.com/spyder-ide/qtpy).
 
 The outlined (3479 icons) and filled (2253 icons) Material Symbols sets are bundled as SVG
 sources and rendered through a custom `QIconEngine`. Icons without an explicit color follow the
-current application palette — including the disabled text color — so they adapt to theme changes
-automatically. The package has no dependency on any theming framework; it works in any Qt
+current application palette, including the disabled and selected text colors, so they adapt to
+theme changes automatically. Pixmaps are rendered for the device pixel ratio of the application,
+so they stay sharp on HiDPI screens. The package has no dependency on any theming framework; it works in any Qt
 application (`bec_qthemes` builds on it, but is not required).
 
 ## Installation
@@ -44,9 +45,10 @@ icon = material_icon("refresh", filled=True, rotate=90, convert_to_pixmap=False)
 | `icon_from_engine(engine)` | Wrap an engine in a `QIcon` that is safe to keep in reference cycles. Always use this instead of `QIcon(engine)`. |
 | `clear_icon_cache()` | Drop the in-memory icon tables. |
 
-`color` accepts a hex/named color string, an RGB(A) tuple, or a `QColor`. When omitted, the icon
-is colored from the application palette at paint time. Filled icons fall back to the outlined
-variant when no filled version exists.
+`color` accepts a hex/named color string, an RGB(A) sequence, a `QColor`, or a
+`{"dark": ..., "light": ...}` mapping that follows the palette. When omitted, the icon is colored
+from the application palette at paint time. An explicitly colored icon keeps its color but fades
+when disabled. Filled icons fall back to the outlined variant when no filled version exists.
 
 ## Updating the bundled icons
 
