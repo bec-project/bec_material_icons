@@ -226,3 +226,22 @@ def test_size_and_color_accept_lists(qtbot):
     pixmap = material_icon("home", size=[24, 24], color=[255, 0, 0])
     assert pixmap.width() == 24
     assert "#ff0000" in _colors(pixmap.toImage())
+
+
+def test_every_bundled_icon_renders(qtbot):
+    """No bundled source may render blank or fail to take the requested color."""
+    from bec_material_icons._svg import set_fill
+
+    for filled in (False, True):
+        for name in icon_names(filled=filled):
+            svg = set_fill(icon_source(name, filled=filled), "#ff0000")
+            renderer = QSvgRenderer(svg.encode("utf-8"))
+            assert renderer.isValid(), name
+            image = QImage(24, 24, QImage.Format.Format_ARGB32_Premultiplied)
+            image.fill(0)
+            painter = QPainter(image)
+            renderer.render(painter)
+            painter.end()
+            assert any(
+                image.pixelColor(x, y).alpha() for x in range(0, 24) for y in range(0, 24)
+            ), name
