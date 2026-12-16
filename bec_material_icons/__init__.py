@@ -14,6 +14,7 @@ disabled state, so they adapt to theme changes automatically.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Literal, overload
 
 from qtpy.QtCore import QSize
@@ -24,6 +25,8 @@ from bec_material_icons._icons import clear_icon_cache, icon_names, icon_source
 from bec_material_icons._svg import set_fill, set_rotation, set_size
 
 __version__ = "0.1.0"
+
+IconColor = str | tuple | list | QColor | dict[Literal["dark", "light"], str] | None
 
 __all__ = [
     "material_icon",
@@ -40,7 +43,7 @@ __all__ = [
 def material_icon(
     icon_name: str,
     size: tuple | list | QSize | None = None,
-    color: str | tuple | list | QColor | dict[Literal["dark", "light"], str] | None = None,
+    color: IconColor | Callable[[], IconColor] = None,
     rotate: int = 0,
     mode: QIcon.Mode | None = None,
     filled: bool = False,
@@ -52,7 +55,7 @@ def material_icon(
 def material_icon(
     icon_name: str,
     size: tuple | list | QSize | None = None,
-    color: str | tuple | list | QColor | dict[Literal["dark", "light"], str] | None = None,
+    color: IconColor | Callable[[], IconColor] = None,
     rotate: int = 0,
     mode: QIcon.Mode | None = None,
     filled: bool = False,
@@ -63,7 +66,7 @@ def material_icon(
 def material_icon(
     icon_name: str,
     size: tuple | list | QSize | None = None,
-    color: str | tuple | list | QColor | dict[Literal["dark", "light"], str] | None = None,
+    color: IconColor | Callable[[], IconColor] = None,
     rotate: int = 0,
     mode: QIcon.Mode | None = None,
     filled: bool = False,
@@ -78,7 +81,8 @@ def material_icon(
             so it stays sharp on HiDPI screens. Defaults to 50x50.
         color: Icon color as hex string, RGB(A) sequence, or QColor. When None, the icon
             follows the application palette (theme-aware). A ``{"dark": ..., "light": ...}``
-            mapping picks the entry matching the current palette.
+            mapping picks the entry matching the current palette. A callable returning one
+            of these is called at every paint of a QIcon, e.g. to follow an application theme.
         rotate: Rotation in degrees around the icon center.
         mode: QIcon mode used when rendering the pixmap (e.g. QIcon.Mode.Disabled).
         filled: Use the filled variant when available (falls back to outlined).
@@ -114,7 +118,7 @@ def _device_pixel_ratio() -> float:
 def material_icon_svg(
     icon_name: str,
     size: tuple[int, int] | None = None,
-    color: str | tuple | QColor | None = None,
+    color: IconColor | Callable[[], IconColor] = None,
     rotate: int = 0,
     filled: bool = False,
 ) -> str:

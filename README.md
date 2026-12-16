@@ -47,8 +47,9 @@ icon = material_icon("refresh", filled=True, rotate=90, convert_to_pixmap=False)
 
 `color` accepts a hex/named color string, an RGB(A) sequence, a `QColor`, or a
 `{"dark": ..., "light": ...}` mapping that follows the palette. When omitted, the icon is colored
-from the application palette at paint time. An explicitly colored icon keeps its color but fades
-when disabled. Filled icons fall back to the outlined variant when no filled version exists.
+from the application palette at paint time. A callable that returns one of these is called at every
+paint of a `QIcon`, so an icon can follow the colors of an application theme. An explicitly colored
+icon keeps its color but fades when disabled. Filled icons fall back to the outlined variant when no filled version exists.
 
 ## Updating the bundled icons
 
