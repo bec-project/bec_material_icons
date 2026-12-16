@@ -290,3 +290,34 @@ def test_update_tool_collects_the_bundled_variant_only(tmp_path):
     (icon_dir / "home_wght500fill1_48px.svg").write_text("<svg filled/>")
     assert tool.collect_icons(tmp_path, tool.OUTLINED_FILENAME) == {"home": "<svg outlined/>"}
     assert tool.collect_icons(tmp_path, tool.FILLED_FILENAME) == {"home": "<svg filled/>"}
+
+
+def test_callable_color_is_looked_up_at_every_paint(qtbot):
+    current = {"color": "#ff0000"}
+    icon = material_icon("home", color=lambda: current["color"], convert_to_pixmap=False)
+    assert "#ff0000" in _colors(icon.pixmap(QSize(24, 24)).toImage())
+    current["color"] = "#0000ff"
+    assert "#0000ff" in _colors(icon.pixmap(QSize(24, 24)).toImage())
+
+
+@pytest.mark.parametrize("missing", [None, QColor()])
+def test_callable_without_a_color_falls_back_to_the_palette(qtbot, missing):
+    icon = material_icon("home", color=lambda: missing, convert_to_pixmap=False)
+    text = QGuiApplication.palette().text().color().name()
+    assert _colors(icon.pixmap(QSize(24, 24)).toImage()) == {text}
+
+
+def test_detached_icon_keeps_its_callable_color(qtbot):
+    current = {"color": "#ff0000"}
+    icon = material_icon("home", color=lambda: current["color"], convert_to_pixmap=False)
+    detached = QIcon(icon)
+    detached.setIsMask(True)  # a write on a shared icon clones the engine
+    current["color"] = "#0000ff"
+    assert "#0000ff" in _colors(detached.pixmap(QSize(24, 24)).toImage())
+
+
+def test_svg_and_pixmap_accept_a_callable_color(qtbot):
+    assert 'fill="#00ff00"' in material_icon_svg("home", color=lambda: "#00ff00")
+    assert "#00ff00" in _colors(
+        material_icon("home", size=(24, 24), color=lambda: "#00ff00").toImage()
+    )

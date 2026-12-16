@@ -88,8 +88,11 @@ def _to_qcolor(color) -> QColor | None:
     """Normalize a user-provided color to a QColor; None means "use the palette".
 
     Supported inputs: hex/named color strings, RGB(A) sequences, QColor, and a
-    ``{"dark": ..., "light": ...}`` mapping resolved against the current palette.
+    ``{"dark": ..., "light": ...}`` mapping resolved against the current palette, or a
+    callable that returns any of these.
     """
+    if callable(color):
+        color = color()
     if color is None:
         return None
     if isinstance(color, dict):
@@ -126,6 +129,8 @@ class SvgIconEngine(QIconEngine):
     time, so icons automatically follow theme changes: the disabled text color for
     ``QIcon.Mode.Disabled`` and the highlighted text color for ``QIcon.Mode.Selected``.
     An explicitly colored icon keeps its color but fades when disabled.
+    A callable color is called at every paint, so the icon can follow any color source. The
+    engine keeps the callable alive for as long as an icon uses it.
     """
 
     def __init__(self, svg_source: str, color=None) -> None:
