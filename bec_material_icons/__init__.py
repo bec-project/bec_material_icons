@@ -29,6 +29,7 @@ __version__ = "0.1.0"
 IconColor = str | tuple | list | QColor | dict[Literal["dark", "light"], str] | None
 
 __all__ = [
+    "IconColor",
     "material_icon",
     "material_icon_svg",
     "icon_names",
