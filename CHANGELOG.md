@@ -1,6 +1,17 @@
 # CHANGELOG
 
 
+## v0.2.0 (2026-12-17)
+
+### Features
+
+- **icons**: Accept a callable color that is looked up at every paint
+  ([`3d4568d`](https://github.com/bec-project/bec_material_icons/commit/3d4568d830cd5a89deae4db54aba4ced475348f3))
+
+- **icons**: Export the IconColor type
+  ([`819dca9`](https://github.com/bec-project/bec_material_icons/commit/819dca9f7a032f680ade4485eb3939ff27daefc4))
+
+
 ## v0.1.0 (2026-12-04)
 
 ### Bug Fixes

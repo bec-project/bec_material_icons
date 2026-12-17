@@ -24,7 +24,7 @@ from bec_material_icons._engine import SvgIconEngine, _color_to_svg_fill, icon_f
 from bec_material_icons._icons import clear_icon_cache, icon_names, icon_source
 from bec_material_icons._svg import set_fill, set_rotation, set_size
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 IconColor = str | tuple | list | QColor | dict[Literal["dark", "light"], str] | None
 

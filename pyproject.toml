@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bec_material_icons"
-version = "0.1.0"
+version = "0.2.0"
 description = "Google Material Symbols icons as palette-aware QIcons for Qt (qtpy) applications"
 readme = "README.md"
 license = "BSD-3-Clause AND Apache-2.0"
